@@ -52,7 +52,7 @@ function results() {
     "Quantizing the input to q8_0 as well adds little next to a 4-bit weight error."));
   out.push(...table("6. q4_K against q4_0 on ten seeds", ["Tensor", "Lowest ratio", "Median", "Highest"], E.seedTable(),
     "A ratio below 1 means q4_K has less error."));
-  into("#results", out);
+  into("#results-grid", out);
 }
 
 // ---------- routing: #play/<tensor>/<format>/<outlier> ----------

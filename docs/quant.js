@@ -117,7 +117,7 @@ const q4_K = {
       for (let j = 0; j < 8; j++) {
         let lo = 0, hi = -Infinity; // the minimum is clipped at 0 so that m >= 0
         for (let i = 0; i < 32; i++) { const v = x[b * 256 + j * 32 + i]; lo = Math.min(lo, v); hi = Math.max(hi, v); }
-        hi = Math.max(hi, lo); sc[j] = (hi - lo) / 15; mn[j] = -lo;
+        sc[j] = (hi - lo) / 15; mn[j] = -lo;
       }
       const d = f16(Math.max(...sc) / 63), dmin = f16(Math.max(...mn) / 63);
       const qs = sc.map((v) => (d ? clamp(rnd(v / d), 0, 63) : 0)), qm = mn.map((v) => (dmin ? clamp(rnd(v / dmin), 0, 63) : 0));

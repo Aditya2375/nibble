@@ -54,10 +54,10 @@ try {
   ok((await TR()).split("\n").filter((l) => l.startsWith("block")).length === 32, "32 block rows");
 
   await page.click('[data-tab="results"]');
-  await page.waitForSelector("#results table", { timeout: 60000 });
-  ok((await page.$$eval("#results table", (t) => t.length)) === 6, "results lists six tables");
-  ok(!/null|undefined|NaN/.test(await page.textContent("#results")), "results contain no null, undefined or NaN");
-  const rows = await page.$$eval("#results table", (t) => t.map((x) => [...x.querySelectorAll("tbody tr")].map((r) => [...r.children].map((c) => c.textContent))));
+  await page.waitForSelector("#results-grid table", { timeout: 60000 });
+  ok((await page.$$eval("#results-grid table", (t) => t.length)) === 6, "results lists six tables");
+  ok(!/null|undefined|NaN/.test(await page.textContent("#results-grid")), "results contain no null, undefined or NaN");
+  const rows = await page.$$eval("#results-grid table", (t) => t.map((x) => [...x.querySelectorAll("tbody tr")].map((r) => [...r.children].map((c) => c.textContent))));
   ["formatTable", "equalBitsTable", "outlierTable", "blockTable", "matvecTable", "seedTable"].forEach((n, i) => {
     const want = E[n]().map((r) => r.map(String));
     ok(JSON.stringify(rows[i]) === JSON.stringify(want), `table ${i + 1} equals Node (all ${want.length} rows)`);
@@ -75,12 +75,21 @@ try {
   await f.close();
 
   // cold loads: a fresh page opened directly on each route
-  for (const [hash, tab, sel] of [["#results", "results", "#results table"], ["#method", "method", "#tab-method dl"], ["#play/offset/q4_K/64", "play", "#trace"]]) {
+  for (const [hash, tab, sel] of [["#results", "results", "#results-grid table"], ["#method", "method", "#tab-method dl"], ["#play/offset/q4_K/64", "play", "#trace"]]) {
     const c = await browser.newPage(); const errs = []; c.on("pageerror", (e) => errs.push(String(e)));
     await c.goto(base + hash); await c.waitForSelector(sel, { timeout: 60000 });
     const on = await c.$eval("nav .tab.on", (e) => e.dataset.tab), vis = await c.$$eval(".panel", (p) => p.filter((x) => !x.classList.contains("hidden")).map((x) => x.id));
     ok(on === tab && JSON.stringify(vis) === JSON.stringify(["tab-" + tab]) && errs.length === 0, `cold load of ${hash} shows only the ${tab} tab: ${on} ${vis}`);
-    if (tab === "results") ok((await c.$$eval("#results table", (t) => t.length)) === 6, "cold #results builds six tables");
+    if (tab === "results") ok((await c.$$eval("#results-grid table", (t) => t.length)) === 6, "cold #results builds six tables");
+    await c.close();
+  }
+
+  // cold deep links must land at the top, with the first content below the sticky header, at phone widths too
+  for (const width of [1100, 390, 320]) for (const hash of ["#results", "#method", "#play/offset/q4_K/64", "#play"]) {
+    const c = await browser.newPage({ viewport: { width, height: 800 } });
+    await c.goto(base + hash); await c.waitForSelector(hash === "#results" ? "#results-grid table" : hash === "#method" ? "#tab-method dl" : "#trace", { timeout: 60000 }); await c.waitForTimeout(200);
+    const r = await c.evaluate(() => { const hd = document.querySelector("header").getBoundingClientRect().bottom, lede = document.querySelector(".panel:not(.hidden)").firstElementChild.getBoundingClientRect(); return { y: Math.round(scrollY), hd: Math.round(hd), top: Math.round(lede.top), bottom: Math.round(lede.bottom) }; });
+    ok(r.y === 0 && r.top >= r.hd - 1, `cold ${hash} at ${width}px starts at the top, first paragraph below the header: ${JSON.stringify(r)}`);
     await c.close();
   }
 
@@ -89,7 +98,7 @@ try {
     const m = await browser.newPage({ viewport: { width, height: 800 } });
     for (const tab of ["play", "results", "method"]) {
       await m.goto(base + "#" + tab); await m.waitForSelector("#tab-" + tab + ":not(.hidden)", { timeout: 60000 });
-      if (tab === "results") await m.waitForSelector("#results table", { timeout: 60000 });
+      if (tab === "results") await m.waitForSelector("#results-grid table", { timeout: 60000 });
       if (tab === "play") { await m.selectOption("#q-select", "q4_K"); await m.selectOption("#o-select", "64"); }
       const r = await m.evaluate((w) => {
         const out = [...document.querySelectorAll("body *")].filter((e) => !e.closest("pre, .table-scroll, svg") && e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().right > w + 0.5).map((e) => e.tagName + "." + e.className + " " + Math.round(e.getBoundingClientRect().right));
