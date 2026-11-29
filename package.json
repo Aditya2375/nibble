@@ -1,0 +1,16 @@
+{
+  "name": "nibble",
+  "version": "1.0.0",
+  "description": "Block quantization formats for LLM weights (Q8_0, Q5_0, Q4_0, Q4_1, Q4_K-style), implemented from the published layouts and measured on synthetic tensors, with a GGUF header writer and reader. No model files, no network, zero runtime dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "make test",
+    "test:browser": "node tests/browser.mjs",
+    "serve": "python3 -m http.server 8000 --directory docs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1"
+  }
+}

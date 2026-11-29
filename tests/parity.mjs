@@ -1,0 +1,36 @@
+// behaviour locks: every number the README and the Results tab quote.
+import * as E from "../docs/eval.js";
+
+let failed = 0;
+function ok(c, name) { if (!c) { failed++; console.error("FAIL " + name); } }
+const eq = (a, b, name) => ok(JSON.stringify(a) === JSON.stringify(b), `${name}: got ${JSON.stringify(a)}, want ${JSON.stringify(b)}`);
+const num = (s) => parseFloat(s);
+
+eq(E.formatTable(), [["Dev","gaussian","f16",16,"0.02%",73.65],["Dev","gaussian","q8_0",8.5,"0.54%",45.4],["Dev","gaussian","q5_0",5.5,"4.27%",27.39],["Dev","gaussian","q4_1",5,"7.85%",22.1],["Dev","gaussian","q4_K",4.5,"7.86%",22.09],["Dev","gaussian","q4_0",4.5,"8.63%",21.28],["Dev","gaussian","q4_tensor",4,"15.45%",16.22],["Dev","heavy","f16",16,"0.02%",73.34],["Dev","heavy","q8_0",8.5,"0.87%",41.19],["Dev","heavy","q5_0",5.5,"6.61%",23.59],["Dev","heavy","q4_1",5,"10.13%",19.89],["Dev","heavy","q4_K",4.5,"10.19%",19.84],["Dev","heavy","q4_0",4.5,"12.78%",17.87],["Dev","heavy","q4_tensor",4,"84.32%",1.48],["Dev","outlier","f16",16,"0.02%",73.74],["Dev","outlier","q8_0",8.5,"1.14%",38.9],["Dev","outlier","q5_0",5.5,"8.78%",21.13],["Dev","outlier","q4_1",5,"11.11%",19.08],["Dev","outlier","q4_K",4.5,"11.19%",19.03],["Dev","outlier","q4_0",4.5,"14.79%",16.6],["Dev","outlier","q4_tensor",4,"45.53%",6.83],["Held-out","rowscale","f16",16,"0.02%",73.44],["Held-out","rowscale","q8_0",8.5,"0.54%",45.36],["Held-out","rowscale","q5_0",5.5,"4.29%",27.35],["Held-out","rowscale","q4_1",5,"7.91%",22.04],["Held-out","rowscale","q4_K",4.5,"7.92%",22.03],["Held-out","rowscale","q4_0",4.5,"8.73%",21.18],["Held-out","rowscale","q4_tensor",4,"42.43%",7.45],["Held-out","sparse","f16",16,"0.02%",73.71],["Held-out","sparse","q8_0",8.5,"0.63%",43.97],["Held-out","sparse","q5_0",5.5,"4.91%",26.19],["Held-out","sparse","q4_1",5,"8.99%",20.92],["Held-out","sparse","q4_K",4.5,"9.01%",20.9],["Held-out","sparse","q4_0",4.5,"8.78%",21.13],["Held-out","sparse","q4_tensor",4,"15.73%",16.07],["Held-out","offset","f16",16,"0.02%",73.06],["Held-out","offset","q8_0",8.5,"0.27%",51.44],["Held-out","offset","q5_0",5.5,"2.13%",33.43],["Held-out","offset","q4_1",5,"0.78%",42.18],["Held-out","offset","q4_K",4.5,"2.28%",32.86],["Held-out","offset","q4_0",4.5,"4.28%",27.36],["Held-out","offset","q4_tensor",4,"5.06%",25.92]], "formatTable");
+eq(E.equalBitsTable(), [["gaussian","8.63%","7.86%",0.91,"7.85%"],["heavy","12.78%","10.19%",0.8,"10.13%"],["outlier","14.79%","11.19%",0.76,"11.11%"],["rowscale","8.73%","7.92%",0.91,"7.91%"],["sparse","8.78%","9.01%",1.03,"8.99%"],["offset","4.28%","2.28%",0.53,"0.78%"]], "equalBitsTable");
+eq(E.outlierTable(), [[1,"q8_0","0.53%","0.53%"],[1,"q4_0","8.58%","8.58%"],[1,"q4_1","7.81%","7.81%"],[1,"q4_K","7.83%","7.83%"],[1,"q4_tensor","16.88%","16.89%"],[4,"q8_0","0.64%","0.69%"],[4,"q4_0","10.27%","11.03%"],[4,"q4_1","8.51%","9.16%"],[4,"q4_K","8.54%","9.18%"],[4,"q4_tensor","40.1%","43.01%"],[16,"q8_0","1.08%","2.05%"],[16,"q4_0","15.4%","29.03%"],[16,"q4_1","10.8%","20.42%"],[16,"q4_K","10.85%","20.52%"],[16,"q4_tensor","53.32%","99.52%"],[64,"q8_0","1.23%","8%"],[64,"q4_0","7.4%","46.83%"],[64,"q4_1","11.59%","75.34%"],[64,"q4_K","11.63%","75.58%"],[64,"q4_tensor","18.6%","100%"]], "outlierTable");
+eq(E.blockTable(), [["gaussian",8,6,"6.41%"],["gaussian",16,5,"7.6%"],["gaussian",32,4.5,"8.63%"],["gaussian",64,4.25,"9.53%"],["gaussian",128,4.125,"10.31%"],["gaussian",256,4.063,"11.1%"],["gaussian","whole tensor",4,"15.45%"],["outlier",8,6,"7.49%"],["outlier",16,5,"10.53%"],["outlier",32,4.5,"14.79%"],["outlier",64,4.25,"20.91%"],["outlier",128,4.125,"27.92%"],["outlier",256,4.063,"34.39%"],["outlier","whole tensor",4,"45.53%"]], "blockTable");
+eq(E.matvecTable(), [["gaussian","q8_0","0.5%","0.69%"],["gaussian","q4_K","7.26%","7.3%"],["gaussian","q4_0","8.52%","8.54%"],["heavy","q8_0","0.85%","1.04%"],["heavy","q4_K","10.02%","10.03%"],["heavy","q4_0","12.1%","12.09%"],["outlier","q8_0","1.16%","1.28%"],["outlier","q4_K","11.31%","11.34%"],["outlier","q4_0","15.71%","15.72%"],["rowscale","q8_0","0.51%","0.78%"],["rowscale","q4_K","7.34%","7.44%"],["rowscale","q4_0","6.95%","7.03%"],["sparse","q8_0","0.6%","0.8%"],["sparse","q4_K","9.15%","9.16%"],["sparse","q4_0","8.29%","8.27%"],["offset","q8_0","0.47%","0.88%"],["offset","q4_K","4.05%","4.16%"],["offset","q4_0","7.75%","7.77%"]], "matvecTable");
+eq(E.seedTable(), [["gaussian",0.91,0.91,0.92],["heavy",0.77,0.79,0.86],["outlier",0.73,0.78,0.84],["rowscale",0.9,0.92,0.92],["sparse",1.02,1.03,1.04],["offset",0.53,0.53,0.54]], "seedTable");
+
+// headline properties, checked on the live values
+const ft = E.formatTable(), get = (fam, f) => ft.find((r) => r[1] === fam && r[2] === f);
+for (const fam of E.FAMILY_NAMES) { const e = ["f16", "q8_0", "q5_0", "q4_0", "q4_tensor"].map((f) => num(get(fam, f)[4])); ok(e.every((v, i) => i === 0 || v > e[i - 1]), fam + ": error rises as bits fall"); }
+ok(["gaussian", "heavy", "outlier", "rowscale", "offset"].every((f) => num(get(f, "q4_K")[4]) < num(get(f, "q4_0")[4])), "q4_K beats q4_0 on five of six tensors");
+ok(num(get("sparse", "q4_K")[4]) > num(get("sparse", "q4_0")[4]), "sparse: q4_K is slightly worse than q4_0 (a negative result kept on purpose)");
+ok(num(get("offset", "q4_1")[4]) < num(get("offset", "q4_K")[4]) && num(get("offset", "q4_K")[4]) < num(get("offset", "q4_0")[4]), "offset: q4_1 < q4_K < q4_0");
+ok(num(get("gaussian", "q4_0")[5]) - num(get("heavy", "q4_0")[5]) > 3.3 && num(get("gaussian", "q4_0")[5]) - num(get("outlier", "q4_0")[5]) > 4.6, "q4_0 loses 3.4 dB on heavy-tailed and 4.7 dB on outlier tensors against gaussian");
+ok(num(get("gaussian", "q8_0")[5]) - num(get("heavy", "q8_0")[5]) > 4.1 && num(get("gaussian", "q8_0")[5]) - num(get("outlier", "q8_0")[5]) > 6.3, "q8_0 loses 4.2 and 6.4 dB");
+const ot = E.outlierTable();
+for (const f of ["q8_0", "q4_0", "q4_1", "q4_K", "q4_tensor"]) { const b = ot.filter((r) => r[1] === f).map((r) => num(r[3])); ok(b.every((v, i) => i === 0 || v >= b[i - 1]), f + ": error on ordinary weights never falls as outliers grow"); }
+const tot = (m, f) => num(ot.find((r) => r[0] === m && r[1] === f)[2]);
+ok(tot(64, "q4_0") < tot(16, "q4_0"), "total q4_0 error falls from x16 to x64 outliers: an artifact of dividing by total energy, kept and explained");
+ok(num(ot.find((r) => r[0] === 64 && r[1] === "q4_0")[3]) > 40, "x64 outliers: q4_0 loses over 40% on ordinary weights");
+ok(num(ot.find((r) => r[0] === 64 && r[1] === "q8_0")[3]) < 10, "x64 outliers: q8_0 stays under 10% on ordinary weights");
+const bt = E.blockTable();
+for (const fam of ["gaussian", "outlier"]) { const r = bt.filter((x) => x[0] === fam); ok(r.every((x, i) => i === 0 || (x[2] <= r[i - 1][2] && num(x[3]) >= num(r[i - 1][3]))), fam + ": larger blocks cost fewer bits and give more error"); }
+const mv = E.matvecTable(); ok(mv.every((r) => Math.abs(num(r[3]) - num(r[2])) < 0.5), "q8_0 activations change a matvec error by under half a point");
+const sd = E.seedTable(); ok(sd.filter((r) => r[3] < 1).length === 5 && sd.find((r) => r[0] === "sparse")[1] > 1, "q4_K beats q4_0 on every seed on five tensors and loses on every seed on sparse");
+console.log(failed ? `parity: ${failed} FAILURES` : "parity: all locks hold");
+process.exit(failed ? 1 : 0);
+

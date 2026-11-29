@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nibble - block quantization of LLM weights, implemented and measured</title>
+<meta name="description" content="Q8_0, Q5_0, Q4_1, Q4_0 and Q4_K-style block quantization written from the published layouts, measured on synthetic weight tensors, with a GGUF header writer and reader. No model files, no network, runs in the browser.">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap head-row">
+    <div class="brand"><img src="icon.svg" alt="" width="34" height="34"><div><h1>Nibble</h1><p class="tag">block quantization, measured</p></div></div>
+    <nav>
+      <a href="#play" data-tab="play" class="tab on">Playground</a>
+      <a href="#results" data-tab="results" class="tab">Results</a>
+      <a href="#method" data-tab="method" class="tab">Method</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+
+  <section id="tab-play" class="panel">
+    <p class="lede">Local LLM runtimes shrink weights by storing them in small blocks: a scale for every 32 weights and a few bits per weight. <strong>Nibble</strong> writes five of those block formats from their published layouts, runs them on synthetic weight tensors (no model files) and reports the error and the exact bits per weight. Pick a tensor and a format to see the error block by block, a few weights before and after, and the GGUF header that would describe the tensor.</p>
+    <div class="ask-bar">
+      <select id="f-select" aria-label="tensor family"></select>
+      <select id="q-select" aria-label="format"></select>
+      <select id="o-select" aria-label="outlier size"></select>
+    </div>
+    <div class="chips" id="status"></div>
+    <h3>Error in each block of 32 weights (first row)</h3>
+    <pre class="md chart tall" id="trace"></pre>
+  </section>
+
+  <section id="tab-results" class="panel hidden">
+    <p class="lede">Every number below is computed in your browser by the same code the tests run in Node. Each table uses synthetic tensors of 64 rows by 1,024 columns (65,536 weights). Dev tensors (gaussian, heavy-tailed, outlier columns) were used while building the formats. Held-out tensors (row scales, a sparse mix, an offset mean) were defined with them but never used to change a format. Error is relative: the root of the summed squared error over the root of the summed squared weights.</p>
+    <div id="results"></div>
+  </section>
+
+  <section id="tab-method" class="panel hidden">
+    <dl class="method-dl">
+      <dt>No model files, no network</dt><dd>The tensors are random draws from fixed seeds. Nothing is downloaded and nothing is run through a language model, so none of these numbers is a perplexity. The page has no dependencies and makes no network requests.</dd>
+      <dt>The formats</dt><dd>f16 is the baseline. q8_0: 32 weights, one half-precision scale, signed 8-bit values (34 bytes, 8.5 bits per weight). q5_0: 32 weights, a scale and 5-bit values (22 bytes, 5.5). q4_0: a scale and 4-bit values (18 bytes, 4.5). q4_1: a scale and a minimum per 32 weights (20 bytes, 5.0). q4_K: super-blocks of 256 weights in 8 sub-blocks of 32, each with a 6-bit scale and 6-bit minimum stored as multiples of two half-precision super-block factors (144 bytes, 4.5). q4_tensor is a wrong baseline: one scale for the whole tensor (4.0).</dd>
+      <dt>What is mine and what is not</dt><dd>Block sizes in bytes follow the layouts in llama.cpp's ggml-common.h. The rounding rules are the plain ones (largest-magnitude element sets the scale for symmetric blocks, min-max for affine blocks). llama.cpp's real quantizers search for better scales, so its q4_K is likely better than this one. The order of bits inside a block is mine, so a tensor written here is a GGUF container with a payload that llama.cpp would not read correctly.</dd>
+      <dt>GGUF</dt><dd>The header writer and reader follow the container layout in ggml's gguf.md (magic, version 3, counts, key and value pairs, tensor infos, padding to the alignment). They are tested by round trip and against malformed input.</dd>
+      <dt>What is by construction</dt><dd>More bits per weight means less error, and smaller blocks mean less error. The tables show how much, which formats beat others at the same size, and where a format breaks. An outlier that is far bigger than its neighbours has to break any scheme that sets the scale by the largest element.</dd>
+      <dt>Limits</dt><dd>Synthetic tensors, one per family in each table plus ten seeds for the q4_K against q4_0 comparison. Error is in weight space and in a matrix-vector product with random inputs, not in model quality. No importance weighting, no per-layer mixing, no GPU kernels, no speed measurement.</dd>
+    </dl>
+    <p class="fine">Inspired by llama.cpp (ggml-org/llama.cpp, MIT, Copyright (c) 2023-2026 The ggml authors) and its GGUF format. Nibble uses none of its code, is not affiliated with it, and does not read or write files that llama.cpp can run.</p>
+  </section>
+</main>
+<footer><div class="wrap">MIT licensed. Inspired by <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> (MIT). Synthetic data only.</div></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
