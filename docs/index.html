@@ -3,15 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nibble - block quantization of LLM weights, implemented and measured</title>
-<meta name="description" content="Q8_0, Q5_0, Q4_1, Q4_0 and Q4_K-style block quantization written from the published layouts, measured on synthetic weight tensors, with a GGUF header writer and reader. No model files, no network, runs in the browser.">
+<title>Nibble — half the bits, thirteen times the error</title>
+<meta name="description" content="How llama.cpp-style block quantization loses precision: five formats written from their published layouts, a GGUF v3 header writer and reader, and measured error on synthetic tensors. No model files, no network, runs in the browser.">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
   <div class="wrap head-row">
-    <div class="brand"><img src="icon.svg" alt="" width="34" height="34"><div><h1>Nibble</h1><p class="tag">block quantization, measured</p></div></div>
+    <a class="brand" href="#play"><span class="mark">Nibble</span><span class="tag">block quantization, measured</span></a>
     <nav>
       <a href="#play" data-tab="play" class="tab on">Playground</a>
       <a href="#results" data-tab="results" class="tab">Results</a>
@@ -19,22 +22,44 @@
     </nav>
   </div>
 </header>
+
+<section class="hero wrap">
+  <p class="kicker">five formats · one tensor · error measured against the original weights</p>
+  <h1>Half the bits.<br><em>Thirteen times the error.</em></h1>
+  <p class="sub">A local model is shipped as blocks of quantized weights: every thirty-two values share a scale,
+  and each value is stored in four or five bits. Nibble writes five of those formats from their published
+  layouts, quantizes the same synthetic tensors with each, and measures what the rounding actually costs, in
+  relative error, in signal-to-noise, and in the result of a matrix-vector product. It also writes and reads a
+  GGUF v3 header, so the numbers come from bytes laid out the way a real file lays them out.</p>
+  <div class="compare">
+    <div class="compare__head"><span>outlier tensor</span><span>q8_0</span><span>q4_0</span></div>
+    <div class="compare__row"><span>bits per weight</span><strong>8.5</strong><em>4.5</em></div>
+    <div class="compare__row"><span>relative error</span><strong>1.14%</strong><em>14.79%</em></div>
+    <div class="compare__row"><span>SQNR</span><strong>38.9 dB</strong><em>16.6 dB</em></div>
+    <div class="compare__row"><span>bytes for the same tensor</span><strong>69,632</strong><em>36,864</em></div>
+    <div class="compare__row"><span>matvec error</span><strong>1.16%</strong><em>15.71%</em></div>
+  </div>
+  <p class="proof__cap">Same tensor, two formats, both measured in the page. Nearly half the bytes buys a
+  fourteen-fold error, and the matvec column is the one that shows up as a worse answer at the end of the model.
+  The other formats sit between these two, and the page draws their error block by block.</p>
+</section>
+
 <main class="wrap">
 
   <section id="tab-play" class="panel">
-    <p class="lede">Local LLM runtimes shrink weights by storing them in small blocks: a scale for every 32 weights and a few bits per weight. <strong>Nibble</strong> writes five of those block formats from their published layouts, runs them on synthetic weight tensors (no model files) and reports the error and the exact bits per weight. Pick a tensor and a format to see the error block by block, a few weights before and after, and the GGUF header that would describe the tensor.</p>
-    <div class="ask-bar">
-      <select id="f-select" aria-label="tensor family"></select>
-      <select id="q-select" aria-label="format"></select>
-      <select id="o-select" aria-label="outlier size"></select>
+    <div class="deck">
+      <label class="ctl"><span>tensor family</span><select id="f-select" aria-label="tensor family"></select></label>
+      <label class="ctl"><span>format</span><select id="q-select" aria-label="format"></select></label>
+      <label class="ctl"><span>outlier size</span><select id="o-select" aria-label="outlier size"></select></label>
     </div>
     <div class="chips" id="status"></div>
-    <h3>Error in each block of 32 weights (first row)</h3>
-    <pre class="md chart tall" id="trace"></pre>
+    <div class="slab">
+      <div class="slab__bar"><span>error block by block</span><span>generated in this page</span></div>
+      <pre class="md chart tall" id="trace"></pre>
+    </div>
   </section>
 
   <section id="tab-results" class="panel hidden">
-    <p class="lede">Every number below is computed in your browser by the same code the tests run in Node. Each table uses synthetic tensors of 64 rows by 1,024 columns (65,536 weights). Dev tensors (gaussian, heavy-tailed, outlier columns) were used while building the formats. Held-out tensors (row scales, a sparse mix, an offset mean) were defined with them but never used to change a format. Error is relative: the root of the summed squared error over the root of the summed squared weights.</p>
     <div id="results-grid"></div>
   </section>
 
@@ -50,7 +75,12 @@
     <p class="fine">Inspired by llama.cpp (ggml-org/llama.cpp, MIT, Copyright (c) 2023-2026 The ggml authors) and its GGUF format. Nibble uses none of its code, is not affiliated with it, and does not read or write files that llama.cpp can run.</p>
   </section>
 </main>
-<footer><div class="wrap">MIT licensed. Inspired by <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> (MIT). Synthetic data only.</div></footer>
+
+<footer class="wrap foot">
+  <span>MIT · Aditya Kulkarni</span>
+  <a href="https://github.com/Aditya2375/nibble">source and tests ↗</a>
+</footer>
+
 <script type="module" src="app.js"></script>
 </body>
 </html>
